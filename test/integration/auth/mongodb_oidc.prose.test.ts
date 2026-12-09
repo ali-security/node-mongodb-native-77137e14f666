@@ -9,6 +9,7 @@ import {
   type Collection,
   MongoClient,
   type MongoDBOIDC,
+  MongoInvalidArgumentError,
   type OIDCCallbackParams,
   type OIDCResponse
 } from '../../mongodb';
@@ -183,7 +184,7 @@ describe('OIDC Auth Spec Tests', function () {
         // Create an OIDC configured client with an OIDC callback and auth mechanism property ENVIRONMENT:test.
         // Assert it returns a client configuration error.
         it('fails validation', async function () {
-          try {
+          expect(() => {
             client = new MongoClient(uriSingle, {
               authMechanismProperties: {
                 OIDC_CALLBACK: callbackSpy,
@@ -191,9 +192,7 @@ describe('OIDC Auth Spec Tests', function () {
               },
               retryReads: false
             });
-          } catch (error) {
-            expect(error).to.exist;
-          }
+          }).to.throw(MongoInvalidArgumentError, /ENVIRONMENT may not be used together/);
         });
       });
     });
